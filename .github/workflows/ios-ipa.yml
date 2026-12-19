@@ -27,12 +27,14 @@ jobs:
           APP="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' -print -quit)"
           test -n "$APP"
           test -d "$APP"
+          test -f "$APP/Game/index.html"
+          test -f "$APP/Game/ros-pt-play-logo.svg"
           rm -rf Payload RoS-PT-PLAY-unsigned.ipa
           mkdir Payload
           ditto "$APP" "Payload/$(basename "$APP")"
           /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload RoS-PT-PLAY-unsigned.ipa
           test -s RoS-PT-PLAY-unsigned.ipa
-          /usr/bin/unzip -l RoS-PT-PLAY-unsigned.ipa | head -20
+          /usr/bin/unzip -l RoS-PT-PLAY-unsigned.ipa | grep -E "Game/index.html|Game/ros-pt-play-logo.svg"
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
