@@ -67,4 +67,54 @@ let last=performance.now();function loop(now){requestAnimationFrame(loop);let dt
  if(matchPhase==='PLANE'){dropClock+=dt;if(plane){plane.position.x+=dt*8;plane.position.z-=dt*2}if(dropClock>3){if(plane){scene.remove(plane);plane=null}startParachute()}}
  if(matchPhase==='PARACHUTE'){player.position.y=Math.max(0,player.position.y-dt*2.8);if(parachute)parachute.rotation.z=Math.sin(now*.001)*.08;if(player.position.y<=0){matchPhase='MATCH';if(parachute){player.remove(parachute);parachute=null}document.getElementById('phase').textContent='MATCH IN PROGRESS';document.getElementById('dropMessage').hidden=true;say('Landed! Find weapons and survive')}}
  if(zoneElapsed>35&&safeRadius>13){safeRadius=Math.max(13,safeRadius-dt*.18);safeRing.geometry.dispose();safeRing.geometry=new THREE.RingGeometry(safeRadius-.5,safeRadius,96)}document.getElementById('zoneStatus').textContent='SAFE ZONE '+Math.round(safeRadius)+'m';zoneDamageClock+=dt;if(Math.hypot(player.position.x,player.position.z)>safeRadius&&zoneDamageClock>1){health=Math.max(0,health-4);document.querySelector('.health i').style.width=health+'%';zoneDamageClock=0;if(health===0)say('You are down — restart to try again')}let speed=running?9:5,forward=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion),right=new THREE.Vector3(1,0,0).applyQuaternion(player.quaternion);player.position.addScaledVector(forward,-move.y*speed*dt);player.position.addScaledVector(right,move.x*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-65,65);player.position.z=THREE.MathUtils.clamp(player.position.z,-65,65);vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true}let desired=player.position.clone().add(new THREE.Vector3(0,5.2,8.5).applyQuaternion(player.quaternion));camera.position.lerp(desired,.12);camera.lookAt(player.position.x,player.position.y+1.25,player.position.z-2);for(let t of targets)if(t.visible)t.rotation.y+=dt*.25;drawMiniMap();renderer.render(scene,camera)}requestAnimationFrame(loop);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});say('Move with the left joystick');
-</script></body></html>
+</script>
+<style>
+/* ROS Hariki-inspired original lobby and inventory panels */
+.lobby-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.lobby-actions button,.inventory-open{background:#172d3c;color:#f5d88c;border:1px solid #c8a75d;padding:10px 13px;border-radius:4px;font-weight:900;font-size:11px;letter-spacing:1px}
+.l-hero{background:radial-gradient(ellipse at 55% 60%,#6d8a8b55,transparent 55%);border-radius:10px}
+.l-soldier{font-size:clamp(100px,20vw,210px);text-shadow:0 12px 20px #0008}
+.l-panel{position:relative}
+.l-profile{cursor:pointer}
+.l-overlay{position:fixed;inset:0;z-index:30;background:#07111deE;display:none;align-items:center;justify-content:center;padding:16px;touch-action:pan-y}
+.l-overlay.open{display:flex}
+.l-window{width:min(620px,100%);max-height:85vh;overflow:auto;background:linear-gradient(145deg,#294354,#101c2b);border:1px solid #d8b866;border-radius:8px;padding:18px;box-shadow:0 15px 55px #000b}
+.l-window-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff30;padding-bottom:10px;margin-bottom:14px}
+.l-window h2{margin:0;color:#f1d48a;letter-spacing:2px;font-size:17px}
+.l-close{background:#713c36;color:white;border:0;padding:8px 12px;border-radius:4px;font-weight:900}
+.inv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.inv-cell{min-height:82px;border:1px solid #78909b;background:#142b3a;padding:9px 5px;text-align:center;border-radius:4px;font-size:11px;color:#dce9ed}
+.inv-cell b{display:block;font-size:23px;margin-bottom:4px}
+.inv-cell small{color:#b5c5ce}
+.l-feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.l-feature{background:#142b3a;border:1px solid #627e8d;padding:11px 5px;text-align:center;border-radius:4px;font-size:10px;color:#dce8ed}
+.l-feature b{display:block;font-size:19px;margin-bottom:4px}
+.l-statline{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff20;font-size:12px}
+.inventory-open{position:fixed;right:14px;bottom:20px;z-index:12;pointer-events:auto}
+@media(max-width:650px){.inv-grid{grid-template-columns:repeat(3,1fr)}.l-feature-grid{grid-template-columns:repeat(3,1fr)}.lobby-actions{justify-content:center}.l-profile{font-size:10px;padding:8px}}
+</style>
+<div class="l-overlay" id="rosPanel"><div class="l-window"><div class="l-window-head"><h2 id="rosPanelTitle">PLAYER INVENTORY</h2><button class="l-close" id="rosPanelClose">CLOSE</button></div><div id="rosPanelBody"></div></div></div>
+<button class="inventory-open" id="inventoryOpen" hidden>🎒 INVENTORY</button>
+<script>
+(()=>{
+ const panel=document.getElementById('rosPanel'),title=document.getElementById('rosPanelTitle'),body=document.getElementById('rosPanelBody');
+ function show(name,html){title.textContent=name;body.innerHTML=html;panel.classList.add('open')}
+ function hide(){panel.classList.remove('open')}
+ document.getElementById('rosPanelClose').addEventListener('click',hide);
+ panel.addEventListener('click',e=>{if(e.target===panel)hide()});
+ const actions=document.createElement('div');actions.className='lobby-actions';
+ [['INVENTORY','🎒'],['ARMORY','🔫'],['PROFILE','👤'],['RANK','🏆'],['MISSIONS','📋']].forEach(([name,ico])=>{const b=document.createElement('button');b.textContent=ico+' '+name;b.addEventListener('click',()=>openPage(name));actions.appendChild(b)});
+ document.querySelector('.l-panel').appendChild(actions);
+ function openPage(name){
+  if(name==='INVENTORY'||name==='ARMORY')show(name,`<div class="inv-grid"><div class="inv-cell"><b>🔫</b>Assault Rifle<small>Primary weapon</small></div><div class="inv-cell"><b>🔫</b>Pistol<small>Secondary</small></div><div class="inv-cell"><b>🪖</b>Helmet<small>Level 1</small></div><div class="inv-cell"><b>🦺</b>Armor<small>Level 1</small></div><div class="inv-cell"><b>🎒</b>Backpack<small>Capacity 100</small></div><div class="inv-cell"><b>💊</b>Medkit<small>× 2</small></div><div class="inv-cell"><b>🧨</b>Grenade<small>× 1</small></div><div class="inv-cell"><b>🔋</b>Ammo<small>× 90</small></div></div><p class="l-muted">Demo inventory preview. Items are not yet saved to an online player account.</p>`);
+  else if(name==='PROFILE')show(name,'<div class="l-statline"><span>Player name</span><b>PLAYER 01</b></div><div class="l-statline"><span>Level</span><b>1</b></div><div class="l-statline"><span>Experience</span><b>0 / 100</b></div><div class="l-statline"><span>Account</span><b>Guest prototype</b></div>');
+  else if(name==='RANK')show(name,'<div class="l-statline"><span>Current tier</span><b>ROOKIE</b></div><div class="l-statline"><span>Rank points</span><b>0</b></div><p class="l-muted">Ranked online matches will be enabled after the multiplayer server is repaired.</p>');
+  else show(name,'<div class="l-feature-grid"><div class="l-feature"><b>🎯</b>Training</div><div class="l-feature"><b>🏝️</b>Explore</div><div class="l-feature"><b>🪂</b>Battle drop</div></div><p class="l-muted">New missions will be added as the game develops.</p>');
+ }
+ document.querySelector('.l-profile').addEventListener('click',()=>openPage('PROFILE'));
+ const inv=document.getElementById('inventoryOpen');inv.addEventListener('click',()=>openPage('INVENTORY'));
+ const start=document.getElementById('startBattle');start.addEventListener('click',()=>{inv.hidden=false});
+})();
+</script>
+
+</body></html>
