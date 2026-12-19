@@ -31,7 +31,13 @@ jobs:
           test -f "$APP/Game/ros-pt-play-logo.svg"
           rm -rf Payload RoS-PT-PLAY-unsigned.ipa
           mkdir Payload
-          ditto "$APP" "Payload/$(basename "$APP")"
+          APP_COPY="Payload/$(basename "$APP")"
+          ditto "$APP" "$APP_COPY"
+          rm -rf "$APP_COPY/Game"
+          mkdir -p "$APP_COPY/Game"
+          /usr/bin/ditto "$APP/Game" "$APP_COPY/Game"
+          test -f "$APP_COPY/Game/index.html"
+          test -f "$APP_COPY/Game/ros-pt-play-logo.svg"
           /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload RoS-PT-PLAY-unsigned.ipa
           test -s RoS-PT-PLAY-unsigned.ipa
           /usr/bin/unzip -l RoS-PT-PLAY-unsigned.ipa | grep -E "Game/index.html|Game/ros-pt-play-logo.svg"
