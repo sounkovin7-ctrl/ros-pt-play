@@ -11,6 +11,7 @@ targets:
       - path: Sources
     resources:
       - path: Resources/Game
+        type: folder
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sounkovin7.rosptplay
