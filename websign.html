@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoS PT PLAY — Web Sign</title>
+<meta name="theme-color" content="#101827">
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#192538;--line:#30415a;--muted:#a8b5c7;--accent:#8be06c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#263b53 0,transparent 35%),var(--bg);color:#f4f7fb;font:16px system-ui,-apple-system,sans-serif}
+main{max-width:760px;margin:0 auto;padding:36px 18px 60px}.brand{display:flex;align-items:center;gap:13px;margin-bottom:30px}.logo{width:54px;height:54px;border-radius:15px;background:#24374d;display:grid;place-items:center;font-weight:900;color:var(--accent);font-size:19px}
+h1{font-size:clamp(28px,6vw,42px);margin:0}p{line-height:1.6;color:var(--muted)}.tag{color:var(--accent);font-size:12px;letter-spacing:.14em;font-weight:800}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0}.card h2{margin:0 0 8px;font-size:21px}.btn{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;background:var(--accent);color:#102014;font-weight:800;border-radius:12px;padding:13px 18px;margin:8px 8px 0 0}.btn.secondary{background:#263a52;color:#f4f7fb;border:1px solid #49617d}.small{font-size:13px}.warning{border-left:3px solid #e9b85c;padding-left:13px;color:#f2d9a7}.steps{padding-left:21px;color:var(--muted);line-height:1.8}footer{color:#7f91a8;font-size:12px;margin-top:30px}
+</style></head>
+<body><main>
+<div class="brand"><div class="logo">PT</div><div><div class="tag">OFFICIAL PROJECT PAGE</div><div><strong>RoS PT PLAY</strong></div></div></div>
+<div class="tag">IOS INSTALLER</div><h1>RoS PT PLAY<br>Web Sign</h1>
+<p>ទំព័រទាញយក IPA និងរៀបចំការចុះហត្ថលេខា (signing) សម្រាប់ iPad។</p>
+<section class="card"><h2>1. ទាញយក IPA</h2><p>បើក GitHub Actions របស់គម្រោង ហើយជ្រើស Build ចុងក្រោយដែលមានស្ថានភាព Success។ នៅផ្នែក Artifacts ទាញយក <b>RoS-PT-PLAY-unsigned-IPA</b> រួចពន្លា ZIP ដើម្បីយកឯកសារ IPA។</p>
+<a class="btn" href="https://github.com/sounkovin7-ctrl/ros-pt-play/actions/workflows/ios-ipa.yml" target="_blank" rel="noopener">មើល Build និង Download IPA ↗</a>
+<a class="btn secondary" href="https://github.com/sounkovin7-ctrl/ros-pt-play" target="_blank" rel="noopener">Source Code ↗</a>
+</section>
+<section class="card"><h2>2. ស្ថានភាព Web Signing</h2><p>ការទាញយក IPA អាចប្រើបានតាម GitHub Actions។ ការចុះហត្ថលេខាដោយស្វ័យប្រវត្តិពី Website មិនទាន់បានបើកទេ។ វាត្រូវការកំណត់ Apple Distribution/Development certificate, private key និង provisioning profile ជា GitHub Actions Secrets ជាមុន។</p><p class="warning">កុំ Upload ឯកសារ .p12 ឬ password ទៅលើទំព័រសាធារណៈ ឬផ្ញើក្នុង Chat។</p></section>
+<section class="card"><h2>3. ដំណាក់កាលបន្ទាប់</h2><ol class="steps"><li>កំណត់ Secrets ក្នុង GitHub repository settings ដោយម្ចាស់គណនី។</li><li>ផ្ទៀងផ្ទាត់ Bundle ID និង UDID របស់ iPad នៅក្នុង Provisioning Profile។</li><li>បន្ថែម Signing workflow ដែលទាញ IPA, sign និង upload IPA ដែលបាន sign ជា Artifact។</li></ol><a class="btn secondary" href="https://github.com/sounkovin7-ctrl/ros-pt-play/settings/secrets/actions" target="_blank" rel="noopener">បើក GitHub Actions Secrets ↗</a></section>
+<footer>RoS PT PLAY · Original prototype project. This page does not collect or store certificates.</footer>
+</main></body></html>
